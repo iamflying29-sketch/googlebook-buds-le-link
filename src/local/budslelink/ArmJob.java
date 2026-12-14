@@ -14,13 +14,15 @@ import java.io.File;
 /**
  * Keeps Samsung's Buds plugin in ARM mode across restarts.
  *
- * Samsung's plugin ships an incomplete x86_64 library set, so on this Intel Googlebook it must run
- * as arm64. A system update (and the restart into it) can make Android re-derive the plugin's ABI
- * and switch it back to x86_64 without reinstalling anything (seen 2026-10-23). After every restart
- * this job checks the plugin's mode (no adb needed, the app can see the library folder). Only if it
- * is in Intel mode does it connect to Wireless debugging with Buds LE Link's OWN paired key and
- * reinstall the saved, fingerprint-checked copy with "pm install --abi arm64-v8a". Your data and
- * pairing in Samsung's app are kept (it is an in-place update of the same version).
+ * Before version 9.0.10.3700, Samsung's plugin shipped an incomplete x86_64 library set, so on this
+ * Intel Googlebook it must run as arm64. A system update (and the restart into it) can make Android
+ * re-derive the plugin's ABI and switch it back to x86_64 without reinstalling anything (seen
+ * 2026-10-23). After every restart this job checks the plugin's mode (no adb needed, the app can see
+ * the library folder). Only if it is in Intel mode, and is exactly the saved version 9.0.10.1720, does
+ * it connect to Wireless debugging with Buds LE Link's OWN paired key and reinstall the saved,
+ * fingerprint-checked copy with "pm install --abi arm64-v8a". Your data and pairing in Samsung's app are
+ * kept (it is an in-place update of the same version). From 9.0.10.3700 on, Intel mode works, so this
+ * job leaves those versions alone.
  */
 public class ArmJob extends JobService {
     static final int JOB_ID = 3;
@@ -32,7 +34,7 @@ public class ArmJob extends JobService {
     // published through the Play Store as version 9.0.10.1720).
     static final String APK_ON_DEVICE = "/data/local/tmp/budslelink/plugin-9.0.10.1720.apk";
     static final String APK_SHA256 = "3a8c0cf868c85a6c1a82ebb059004b6da591ce95a4051d6521503027f48c2efe";
-    private static final int MAX_ATTEMPTS = 20; // about 15 minutes of retries with the backoff below
+    private static final int MAX_ATTEMPTS = 20; // about 95 minutes of retries with the linear 30 s backoff below
 
     static File keyFile(Context c) {
         return new File(c.getFilesDir(), "adb.p12");
@@ -61,8 +63,10 @@ public class ArmJob extends JobService {
     public boolean onStartJob(JobParameters params) {
         Context ctx = getApplicationContext();
         boolean force = params.getExtras().getBoolean(EXTRA_FORCE, false);
-        if (!force && !Buds.pluginInIntelMode(ctx)) {
-            Log.i(Nudge.TAG, "plugin is in ARM mode: nothing to do");
+        if (!force && !Buds.pluginNeedsArmRepair(ctx)) {
+            Log.i(Nudge.TAG, Buds.pluginInIntelMode(ctx)
+                    ? "plugin is in Intel mode, but it is not the saved version 9.0.10.1720 that crashes that way: nothing to do"
+                    : "plugin is in ARM mode: nothing to do");
             return false;
         }
         new Thread(() -> {

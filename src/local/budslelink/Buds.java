@@ -18,6 +18,10 @@ final class Buds {
     static final String WEARABLE = "com.samsung.android.app.watchmanager";
     // The plugin build whose behavior this helper was written against (behavior studied 2026-10-08).
     static final long KNOWN_GOOD_PLUGIN_VERSION = 901001720L;
+    // From this plugin version on, Intel mode works on the Googlebook: version 9.0.10.3700 ran in Intel mode
+    // for days without a crash, and Galaxy Wearable, its settings pages, the software update page and the
+    // widget all worked when tested by hand on 2026-12-14. Older versions crash in Intel mode.
+    static final long FIRST_INTEL_OK_PLUGIN_VERSION = 901003700L;
 
     private Buds() {}
 
@@ -123,13 +127,33 @@ final class Buds {
         if (info == null || !info.enabled) {
             return context.getString(R.string.problem_plugin_disabled);
         }
-        // Samsung ships an incomplete x86_64 library set; installed that way the plugin
-        // crashes on Intel Googlebooks. It must run as arm64 (lib dir ".../lib/arm64").
-        String libDir = info.nativeLibraryDir;
-        if (libDir != null && libDir.endsWith("x86_64")) {
+        // Before version 9.0.10.3700, Samsung shipped an incomplete x86_64 library set, and installed
+        // that way the plugin crashes on Intel Googlebooks, so it must run as arm64 (lib dir
+        // ".../lib/arm64"). From 9.0.10.3700 on, Intel mode works and is not a problem.
+        if (intelModeCrashes(plugin)) {
             return context.getString(R.string.problem_plugin_x86);
         }
         return null;
+    }
+
+    /** True when the plugin is in Intel mode and is a version that crashes that way. */
+    private static boolean intelModeCrashes(PackageInfo plugin) {
+        ApplicationInfo info = plugin.applicationInfo;
+        return info != null && info.nativeLibraryDir != null && info.nativeLibraryDir.endsWith("x86_64")
+                && plugin.getLongVersionCode() < FIRST_INTEL_OK_PLUGIN_VERSION;
+    }
+
+    /**
+     * True when the ARM repair should run: the plugin is in Intel mode, and it is exactly the version of
+     * the saved copy (9.0.10.1720), so reinstalling that copy is the same version and never a downgrade.
+     */
+    static boolean pluginNeedsArmRepair(Context context) {
+        try {
+            PackageInfo plugin = context.getPackageManager().getPackageInfo(PLUGIN, 0);
+            return intelModeCrashes(plugin) && plugin.getLongVersionCode() == KNOWN_GOOD_PLUGIN_VERSION;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 
     /** True when Samsung's plugin is installed and set to Intel (x86_64) libraries. */

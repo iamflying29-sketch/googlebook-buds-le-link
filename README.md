@@ -8,7 +8,9 @@ reinstalling the Galaxy Buds plugin in its ARM version so that Galaxy Wearable s
 Intel processor. Since version 2.3, Buds LE Link also keeps the plugin in ARM mode after every restart, because a
 GooglebookOS update can switch it back to Intel mode. Since version 2.4, it also restarts the plugin by itself
 when the plugin gets stuck and stops connecting. Since version 2.5, it also puts the Galaxy Buds back on LE Audio's
-auto-connect list after a restart if the restart took them off it.
+auto-connect list after a restart if the restart took them off it. Samsung's plugin version 9.0.10.3700 works in
+Intel mode on my Googlebook, so since version 2.6, Buds LE Link no longer warns about Intel mode for that version
+and later ones.
 
 ## What it does
 
@@ -26,10 +28,11 @@ own:
   up). It warns me with a notification only after eight failed checks in a row, so that a slow reconnect never looks
   like a failure.
 - It checks its own setup (permissions, battery settings, background limits, and whether the plugin is installed,
-  enabled and running in ARM mode) and tells me if anything needs fixing.
-- After every restart it checks whether Android has switched the plugin to Intel mode. If it has, and the optional
-  automatic ARM repair is set up, it reinstalls the saved plugin in ARM mode by itself and tells me with a
-  notification.
+  enabled and in a working mode) and tells me if anything needs fixing. A working mode is ARM mode, or Intel mode
+  for plugin version 9.0.10.3700 and later.
+- After every restart it checks whether Android has switched the plugin to Intel mode. If it has, the plugin is the
+  saved version 9.0.10.1720, and the optional automatic ARM repair is set up, it reinstalls the saved plugin in ARM
+  mode by itself and tells me with a notification.
 - A minute after every restart it checks whether the Galaxy Buds are still on LE Audio's auto-connect list, because
   a restart can take them off it. If they are off it, and the optional pairing from Part 3 is set up, it puts them
   back by itself. It warns me only if that does not work.
@@ -88,7 +91,8 @@ Nearby devices permissions and the notification permission it had never been giv
 and its widget appeared by itself.
 
 Because a Google Play update could put the broken Intel build back, I turned off automatic updates for the
-plugin.
+plugin. The plugin was later updated to version 9.0.10.3700 through Google Play anyway, and that version works in
+Intel mode (see [Intel mode works from plugin version 9.0.10.3700](#intel-mode-works-from-plugin-version-90103700)).
 
 ### Keeping the control link connected
 
@@ -145,8 +149,9 @@ In the first test, the plugin's link came back about 4 seconds after the earbuds
 I wanted it to be foolproof, so version 2 added the 15-minute check, the setup checks with a Fix button for every
 permission and battery setting it needs, and the status window. Version 2.2 turned that window into a normal app
 window that closes cleanly without affecting the background part. Version 2.3 added the automatic ARM repair,
-version 2.4 added the restart of a stuck plugin, and version 2.5 added the auto-connect check after restarts. All
-three are described next.
+version 2.4 added the restart of a stuck plugin, version 2.5 added the auto-connect check after restarts, and
+version 2.6 stopped treating Intel mode as a problem for plugin version 9.0.10.3700 and later. All four are
+described next.
 
 ### Keeping the plugin in ARM mode after restarts
 
@@ -245,16 +250,39 @@ list after its connection attempt had timed out. Running the restart check again
 them on the list and changed nothing. I have not yet tested it with a real restart, or while the earbuds were
 connected.
 
+### Intel mode works from plugin version 9.0.10.3700
+
+On December 8, 2026, Google Play updated Samsung's plugin to version 9.0.10.3700 and installed it in Intel mode.
+Its Intel library folder is still incomplete: it has 4 of the plugin's 8 native libraries, and `libSwPedometer`,
+`libsbc`, `libsbc-libs` and `libFotaServiceInfo` are missing. Even so, the plugin ran in Intel mode for days without a
+single crash, and when I tested it by hand, Galaxy Wearable, its settings pages, its earbuds software update page and
+the Galaxy Buds widget all worked. So for this version, Intel mode is no longer a problem on my Googlebook.
+
+Buds LE Link 2.5 still treated Intel mode as a problem, so it kept posting **Buds LE Link needs attention**. Its
+automatic repair would also have tried, after every restart, to reinstall the saved copy of version 9.0.10.1720 over
+the newer version. Android refuses to replace a newer version with an older one, so that could not change anything,
+but it was pointless. Version 2.6 fixes both:
+
+- The setup check treats Intel mode as a problem only for plugin versions older than 9.0.10.3700.
+- The automatic repair after a restart runs only when the installed plugin is exactly the saved version 9.0.10.1720,
+  so its reinstall is always the same version and never replaces a newer one.
+
+After installing version 2.6, the warning went away by itself, and the check that a restart runs logged that the
+plugin is in Intel mode but is not the version that crashes that way, and left it alone. I have not tested other
+plugin versions, and a later Samsung update could still bring a build that crashes in Intel mode.
+
 ## Requirements
 
 - **Device:** a Lenovo Googlebook 15 (x86-64 Intel), or another x86-64 GooglebookOS device whose Galaxy Buds plugin
   has the same problem. I built and tested this on GooglebookOS builds CL3B.260622.271.R1 and CL3B.260622.276.R4
-  (Android 17), and the auto-connect check on CL3B.260622.286.R2.
+  (Android 17), the auto-connect check on CL3B.260622.286.R2, and the Intel mode change in version 2.6 on
+  CL3B.260622.301.R2.
 - **Earbuds:** Samsung Galaxy Buds4, paired in Bluetooth settings and connected over LE Audio. The helper reacts to
   any device whose name contains "Galaxy Buds", but I only tested the Buds4.
 - **Samsung apps:** Galaxy Wearable (`com.samsung.android.app.watchmanager`) and its Galaxy Buds plugin
   (`com.samsung.accessory.budsunitemgr`) version 9.0.10.1720, both installed from Google Play. The helper was
-  written against that exact plugin version.
+  written against that exact plugin version. Since December 8, 2026, it has also run with plugin version
+  9.0.10.3700 on my Googlebook, and the Galaxy Wearable app worked with it in my test.
 - **Android version:** Buds LE Link needs Android 13 (API level 33) or later. It targets API level 35.
 - **Permissions used by Buds LE Link:** Nearby devices (`BLUETOOTH_CONNECT`), notifications (`POST_NOTIFICATIONS`),
   starting at boot (`RECEIVE_BOOT_COMPLETED`), and permission to ask for unrestricted battery use
@@ -279,7 +307,8 @@ SDK build tools. Run every command below in the Linux Terminal. Wherever you see
 ### Part 1: Fix the Galaxy Wearable crash
 
 Do this part only if Galaxy Wearable crashes or jumps to Bluetooth settings when you open it with your Buds
-connected.
+connected. With plugin version 9.0.10.3700, Galaxy Wearable worked in Intel mode on my Googlebook, so you will
+probably not need this part with that version or a later one.
 
 1. Install Galaxy Wearable from Google Play and pair your Galaxy Buds4. Galaxy Wearable then installs its Galaxy
    Buds plugin through Google Play.
@@ -579,7 +608,7 @@ Below the buttons, the **Setup checks** list shows a check mark or a warning sig
 | Battery: unrestricted | Opens the system dialog that turns off battery optimization for the app |
 | Background activity allowed | Opens the app's App info page |
 | Never paused when unused | Opens the system setting that controls pausing the app when unused |
-| Samsung Buds plugin installed and running in ARM mode | No button. A warning line explains the problem. After a restart the automatic ARM repair fixes it if it is set up. Otherwise use Part 1 of the installation. |
+| Samsung Buds plugin installed and in a working mode (ARM mode, or Intel mode from version 9.0.10.3700) | No button. A warning line explains the problem. If the plugin is version 9.0.10.1720, the automatic ARM repair fixes Intel mode after a restart if it is set up. Otherwise use Part 1 of the installation. |
 | Automatic ARM repair after restarts (own pairing installed) | No button. A check mark means the app has its own adb key. Set it up with Part 3 of the installation. |
 
 Close the window with its close button at any time. Closing it never affects the background part.
@@ -614,12 +643,13 @@ adb logcat -d -s BudsLELink
 
 You will see lines such as `Sending ACTION_READY to com.samsung.accessory.budsunitemgr` and, when the control link
 does not come up, `Buds on LE Audio but no control link yet (check 1)`. The automatic ARM repair writes lines that
-start with `ARM repair:` and, when there is nothing to do, `plugin is in ARM mode: nothing to do`. A restart of a
+start with `ARM repair:` and, when there is nothing to do, `plugin is in ARM mode: nothing to do` or `plugin is in
+Intel mode, but it is not the saved version 9.0.10.1720 that crashes that way: nothing to do`. A restart of a
 stuck plugin writes `plugin restart: restarted Samsung's plugin`. The auto-connect check writes lines that start with
 `auto-connect check:`.
 
 Right after a restart, the check's log line was missing once on my Googlebook. Android's job history shows
-whether it ran (job 3 is the ARM check, and "onStartJob returned false" means the plugin was in ARM mode, and job 4 is the
+whether it ran (job 3 is the ARM check, and "onStartJob returned false" means it had nothing to do, and job 4 is the
 auto-connect check):
 
 ```bash
@@ -654,18 +684,21 @@ after startup.
 If Google Play updates the plugin (because automatic updates were turned back on, or because you updated it by
 hand), two things can happen:
 
-- Google Play installs it for the Intel processor again. If Samsung's Intel libraries are still incomplete, Galaxy
-  Wearable crashes again. Buds LE Link shows **Samsung Buds plugin installed and running in ARM mode** with a
-  warning sign and posts **Buds LE Link needs attention**. Repeat Part 1 with your copy of the new version, after
-  checking with step 5 that its ARM libraries are complete.
+- Google Play installs it for the Intel processor again. Version 9.0.10.3700 works that way on my Googlebook (see
+  [Intel mode works from plugin version 9.0.10.3700](#intel-mode-works-from-plugin-version-90103700)), and Buds LE
+  Link does not warn about it. For an older version, Galaxy Wearable crashes again, and Buds LE Link shows
+  **Samsung Buds plugin installed and in a working mode** with a warning sign and posts **Buds LE Link needs
+  attention**. Repeat Part 1 with your copy of that version, after checking with step 5 that its ARM libraries are
+  complete. If a later version ever crashes in Intel mode, Buds LE Link will not warn you, so repeat Part 1 for it
+  too.
 - The new version may change the behavior Buds LE Link depends on. The status window then marks the plugin version
   as changed. If the plugin stops connecting, Buds LE Link cannot fix that by itself.
 
 ### After a GooglebookOS update
 
-A system update can switch the plugin to Intel mode. With the automatic ARM repair set up (Part 3), Buds LE Link
-switches it back after the restart and posts **Samsung Buds plugin repaired**. Without it, the setup check warns
-you, and you repeat Part 1.
+A system update can switch the plugin to Intel mode. For version 9.0.10.3700 and later that does no harm. For the
+saved version 9.0.10.1720, with the automatic ARM repair set up (Part 3), Buds LE Link switches it back after the
+restart and posts **Samsung Buds plugin repaired**. Without it, the setup check warns you, and you repeat Part 1.
 
 Then open the status window and look at the setup checks and the plugin line. If a future GooglebookOS build changes
 how the Buds4 connect, for example by allowing the classic audio connections next to LE Audio, the plugin may behave
@@ -705,8 +738,9 @@ rm -r ~/apks/budsunitemgr
 ## Troubleshooting
 
 **Galaxy Wearable crashes or jumps to Bluetooth settings.** The plugin is probably installed in Intel mode. Check with
-`adb shell dumpsys package com.samsung.accessory.budsunitemgr | grep primaryCpuAbi`. If it shows `x86_64`, follow
-Part 1 of the installation.
+`adb shell dumpsys package com.samsung.accessory.budsunitemgr | grep -E 'primaryCpuAbi|versionName'`. If it shows
+`x86_64`, follow Part 1 of the installation. Version 9.0.10.3700 worked in Intel mode on my Googlebook, so if that
+version crashes for you, please tell me in an issue.
 
 **Nothing happens when the earbuds connect, right after installing.** Open Buds LE Link once from the launcher.
 Android does not deliver Bluetooth announcements to a new app until it has been opened. Also check that **Nearby
@@ -739,7 +773,8 @@ Then tap **Reconnect now** once more. If it still does not connect, go through t
 **"Buds LE Link needs attention" notification.** Open the status window and use the **Fix** button next to each
 check with a warning sign, or repeat step 4 of Part 2. If the plugin line has the warning, repeat Part 1.
 
-**The plugin was in Intel mode after a restart, and the automatic repair did not fix it.** Check that the setup check
+**The plugin was in Intel mode after a restart, and the automatic repair did not fix it.** The repair only acts on
+the saved version 9.0.10.1720. For any other version it does nothing by design. For version 9.0.10.1720, check that the setup check
 **Automatic ARM repair after restarts** has a check mark, that Wireless debugging is on, and that the plugin copy is
 in place with the right fingerprint (step 4 of Part 3). Then run the test from step 5 of Part 3 and read the
 `ARM repair:` log lines. `Wireless debugging not reachable yet` means it could not connect, and `saved plugin copy
@@ -763,7 +798,7 @@ earbuds' own behavior. I confirmed it with Buds LE Link disabled. Put them in th
   service.
 - **What the pairing is used for.** Its key has the rights of adb on the Googlebook, like any Wireless debugging
   pairing. The app uses it in only three situations. After a restart, only when the plugin
-  is in Intel mode, it sends a broadcast back to itself for the proof, runs `sha256sum` on the saved plugin copy, and
+  is the saved version 9.0.10.1720 and is in Intel mode, it sends a broadcast back to itself for the proof, runs `sha256sum` on the saved plugin copy, and
   runs the `pm install --abi arm64-v8a` reinstall of that copy. When the plugin is stuck (five failed checks in a row,
   at most once every 30 minutes), it sends the proof broadcast and runs `am force-stop` for Samsung's plugin. A minute after a
   restart, it sends the proof broadcast, runs `pm path` to find Buds LE Link's own APK, and runs the auto-connect tool
@@ -803,8 +838,9 @@ earbuds' own behavior. I confirmed it with Buds LE Link disabled. Put them in th
   Samsung update can change any of them and break the helper. The status window marks a different plugin version
   as changed, but it cannot tell whether the new version still works.
 - **The crash fix depends on that version too.** A later plugin version may have complete Intel libraries, or
-  incomplete ARM ones. Check with step 5 before reinstalling any other version. The helper's ARM-mode check only
-  looks at which library folder the plugin uses, so it would also warn about a future Intel build that works.
+  incomplete ARM ones. Check with step 5 before reinstalling any other version. The helper's mode check only looks
+  at the library folder and the version number: it warns about Intel mode for versions older than 9.0.10.3700, and
+  it would not notice a later version that crashes in Intel mode.
 - **Turning off automatic updates** means you do not get Samsung's plugin updates until you update by hand.
 - **The "connected" state is inferred.** The helper treats a classic Bluetooth link to the earbuds as the plugin's
   control channel, which is true on the Googlebook because audio uses LE Audio only. It does not ask the plugin
@@ -824,14 +860,14 @@ earbuds' own behavior. I confirmed it with Buds LE Link disabled. Put them in th
   paired device whose name contains "Galaxy Buds", and I have only tested it with the Buds4, without a real restart
   so far.
 - **Tested on one setup.** I tested this with Galaxy Buds4 on one Lenovo Googlebook 15 with GooglebookOS build
-  CL3B.260622.271.R1, CL3B.260622.276.R4 and CL3B.260622.286.R2. Other Galaxy Buds models match by name, but I have not tested them.
+  CL3B.260622.271.R1, CL3B.260622.276.R4, CL3B.260622.286.R2 and CL3B.260622.301.R2. Other Galaxy Buds models match by name, but I have not tested them.
 
 ## Files in this repository
 
 | File | Purpose |
 |---|---|
 | `AndroidManifest.xml` | App manifest: package `local.budslelink`, permissions, the status window, the Bluetooth, boot and control receivers, and the jobs |
-| `build.sh` | Builds and signs `BudsLELink.apk` with plain SDK tools (version 2.5, version code 7, API levels 33 to 35) |
+| `build.sh` | Builds and signs `BudsLELink.apk` with plain SDK tools (version 2.6, version code 8, API levels 33 to 35) |
 | `src/local/budslelink/AclReceiver.java` | Reacts to Galaxy Buds links coming up or going down and sends the timed reconnect signals |
 | `src/local/budslelink/Nudge.java` | Sends the "Bluetooth ready" broadcast to the plugin |
 | `src/local/budslelink/CheckJob.java` | The 15-minute check and the verify checks |
