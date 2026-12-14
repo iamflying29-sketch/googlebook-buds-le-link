@@ -17,9 +17,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *   PROVISION: stores Buds LE Link's own paired adb key (PKCS#12, base64) in private storage.
  *   PROVE:     answers a random nonce, so the app knows an adb connection really reaches
  *              Android's adb service and not something imitating it.
- *   ARMTEST:   runs the after-restart check now. By default it forces the whole repair even though
- *              the plugin is in ARM mode (a test that changes nothing); with --ez force false it
- *              runs exactly the check a restart runs.
+ *   ARMTEST:   runs the ARM check now. By default it forces the whole repair: it reinstalls the installed
+ *              plugin version in ARM mode, even if the plugin works in Intel mode (a test that switches the
+ *              plugin to ARM mode). With --ez force false it runs exactly the check a restart runs.
  *   AUTOTEST:  runs the Galaxy Buds auto-connect check now (LeArmTool). --es mode check (read only, the
  *              default), arm (exactly what a restart runs) or arm-force (re-applies even if already armed).
  *   STUCKTEST: makes the next verify check act as if the plugin had been stuck for 5 minutes (classic

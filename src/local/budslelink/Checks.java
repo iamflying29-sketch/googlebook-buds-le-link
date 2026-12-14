@@ -67,10 +67,10 @@ final class Checks {
         notify(context, AUTOCONNECT_NOTIFICATION, context.getString(R.string.alert_autoconnect_title), text);
     }
 
-    /** The ARM repair after a restart switched Samsung's plugin back: posts a notification once. */
-    static void armRepaired(Context context) {
+    /** The ARM repair switched Samsung's plugin to ARM mode: posts a notification once. */
+    static void armRepaired(Context context, boolean afterCrash) {
         notify(context, ARM_NOTIFICATION, context.getString(R.string.alert_arm_title),
-                context.getString(R.string.alert_arm_text));
+                context.getString(afterCrash ? R.string.alert_arm_crash_text : R.string.alert_arm_text));
         refreshSetupWarning(context);
     }
 

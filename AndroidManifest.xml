@@ -9,6 +9,8 @@
     <!-- For the ARM repair after restarts: Buds LE Link's own connection to Wireless debugging
          on this Googlebook (127.0.0.1) and finding its current port. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Granted only through adb (development permission): lets CrashWatch read the plugin's crash history. -->
+    <uses-permission android:name="android.permission.DUMP" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
@@ -22,7 +24,7 @@
         android:label="@string/app_name"
         android:icon="@drawable/ic_launcher"
         android:allowBackup="false"
-        android:theme="@android:style/Theme.DeviceDefault">
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
         <!-- A normal app window (title bar with a close button on the desktop), like Sleep Guard's.
              Closing it never affects the background part (receivers + jobs below). -->
@@ -70,7 +72,7 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
-        <!-- Only the adb shell or the system can send to this (DUMP is a system permission). -->
+        <!-- Only senders holding DUMP can send to this: the adb shell, the system, and apps that adb granted it to. -->
         <receiver
             android:name=".ControlReceiver"
             android:exported="true"

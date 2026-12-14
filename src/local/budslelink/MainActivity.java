@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
@@ -14,12 +15,14 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.format.DateFormat;
 import android.view.View;
+import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Status window: reconnects the Buds app right away and shows whether everything is set up. It is just a
@@ -50,6 +53,8 @@ public class MainActivity extends Activity {
         root.setPadding(pad, pad, pad, pad);
 
         TextView title = text(getString(R.string.app_name), 22);
+        // The same look as the title bar's title had (white, medium weight).
+        title.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Widget_ActionBar_Title);
         root.addView(title);
         TextView about = text(getString(R.string.about), 14);
         about.setPadding(0, pad / 2, 0, pad);
@@ -79,6 +84,13 @@ public class MainActivity extends Activity {
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
+        // Android draws the window's content from the very top edge, under the status bar and the desktop
+        // window's title strip, so the content is moved below them (and clear of any other system bar).
+        scroll.setOnApplyWindowInsetsListener((v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
         setContentView(scroll);
 
         requestMissingPermissions();
@@ -147,12 +159,12 @@ public class MainActivity extends Activity {
         }
         long restartedAt = State.prefs(this).getLong(PluginRestart.LAST_RESTART_AT, 0);
         if (restartedAt > 0) {
-            text.append('\n').append(getString(R.string.status_last_restart, time(restartedAt)));
+            text.append('\n').append(getString(R.string.status_last_restart, dayAndTime(restartedAt)));
         }
         String autoResult = State.prefs(this).getString(AutoConnectJob.LAST_RESULT, null);
         long autoAt = State.prefs(this).getLong(AutoConnectJob.LAST_RESULT_AT, 0);
         if (autoResult != null && autoAt > 0) {
-            text.append('\n').append(getString(R.string.status_autoconnect, time(autoAt), autoResult));
+            text.append('\n').append(getString(R.string.status_autoconnect, dayAndTime(autoAt), autoResult));
         }
         String version = Buds.pluginVersion(this);
         text.append('\n').append(version == null ? getString(R.string.problem_plugin_missing)
@@ -175,7 +187,6 @@ public class MainActivity extends Activity {
         if (pluginProblem != null) {
             checks.addView(text(pluginProblem, 14));
         }
-        row(R.string.check_arm_repair, ArmJob.provisioned(this), null);
         Checks.refreshSetupWarning(this);
     }
 
@@ -202,5 +213,11 @@ public class MainActivity extends Activity {
 
     private String time(long millis) {
         return DateFormat.getTimeFormat(this).format(millis);
+    }
+
+    /** The day and the time, for events that can be days old (for example "Dec 9, 12:31 AM"). */
+    private String dayAndTime(long millis) {
+        String skeleton = DateFormat.is24HourFormat(this) ? "MMMdHHmm" : "MMMdhmma";
+        return DateFormat.format(DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton), millis).toString();
     }
 }

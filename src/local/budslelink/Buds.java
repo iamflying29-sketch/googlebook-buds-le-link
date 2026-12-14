@@ -129,31 +129,41 @@ final class Buds {
         }
         // Before version 9.0.10.3700, Samsung shipped an incomplete x86_64 library set, and installed
         // that way the plugin crashes on Intel Googlebooks, so it must run as arm64 (lib dir
-        // ".../lib/arm64"). From 9.0.10.3700 on, Intel mode works and is not a problem.
-        if (intelModeCrashes(plugin)) {
+        // ".../lib/arm64"). From 9.0.10.3700 on, Intel mode works, unless the plugin's own crash report
+        // shows that a later version crashes that way again (ArmJob records that version).
+        if (intelModeBroken(context, plugin)) {
             return context.getString(R.string.problem_plugin_x86);
         }
         return null;
     }
 
-    /** True when the plugin is in Intel mode and is a version that crashes that way. */
-    private static boolean intelModeCrashes(PackageInfo plugin) {
-        ApplicationInfo info = plugin.applicationInfo;
-        return info != null && info.nativeLibraryDir != null && info.nativeLibraryDir.endsWith("x86_64")
-                && plugin.getLongVersionCode() < FIRST_INTEL_OK_PLUGIN_VERSION;
+    /** The installed plugin, or null. */
+    static PackageInfo pluginInfo(Context context) {
+        try {
+            return context.getPackageManager().getPackageInfo(PLUGIN, 0);
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
+        }
     }
 
     /**
-     * True when the ARM repair should run: the plugin is in Intel mode, and it is exactly the version of
-     * the saved copy (9.0.10.1720), so reinstalling that copy is the same version and never a downgrade.
+     * True when the plugin is in Intel mode and is a version that does not work that way: older than
+     * 9.0.10.3700, or a version whose own crash report showed a missing-library crash in Intel mode.
      */
-    static boolean pluginNeedsArmRepair(Context context) {
-        try {
-            PackageInfo plugin = context.getPackageManager().getPackageInfo(PLUGIN, 0);
-            return intelModeCrashes(plugin) && plugin.getLongVersionCode() == KNOWN_GOOD_PLUGIN_VERSION;
-        } catch (PackageManager.NameNotFoundException e) {
+    private static boolean intelModeBroken(Context context, PackageInfo plugin) {
+        ApplicationInfo info = plugin.applicationInfo;
+        if (info == null || info.nativeLibraryDir == null || !info.nativeLibraryDir.endsWith("x86_64")) {
             return false;
         }
+        long version = plugin.getLongVersionCode();
+        return version < FIRST_INTEL_OK_PLUGIN_VERSION
+                || version == State.prefs(context).getLong(ArmJob.INTEL_BROKEN_VERSION, -1);
+    }
+
+    /** True when the ARM repair should run: the plugin is in Intel mode, and Intel mode is broken for it. */
+    static boolean pluginNeedsArmRepair(Context context) {
+        PackageInfo plugin = pluginInfo(context);
+        return plugin != null && intelModeBroken(context, plugin);
     }
 
     /** True when Samsung's plugin is installed and set to Intel (x86_64) libraries. */

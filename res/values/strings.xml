@@ -23,7 +23,7 @@
     <string name="check_battery">Battery: unrestricted</string>
     <string name="check_background">Background activity allowed</string>
     <string name="check_hibernation">Never paused when unused</string>
-    <string name="check_plugin">Samsung Buds plugin installed and in a working mode (ARM mode, or Intel mode from version 9.0.10.3700)</string>
+    <string name="check_plugin">Samsung Buds plugin installed and ready</string>
 
     <string name="problem_bluetooth_permission">Buds LE Link lost its Nearby devices permission, so it can\'t notice your Buds connecting.</string>
     <string name="problem_battery">Battery optimization was turned back on for Buds LE Link.</string>
@@ -31,14 +31,14 @@
     <string name="problem_hibernation">Android may pause Buds LE Link if you don\'t open it for a few months.</string>
     <string name="problem_plugin_missing">Samsung\'s Buds plugin isn\'t installed.</string>
     <string name="problem_plugin_disabled">Samsung\'s Buds plugin is disabled.</string>
-    <string name="problem_plugin_x86">Android switched Samsung\'s Buds plugin to Intel mode, so the Galaxy Buds app will crash on this Googlebook. If it is version 9.0.10.1720 and the automatic ARM repair is set up, Buds LE Link switches it back to ARM mode by itself after a restart. If this warning stays, see Troubleshooting in the Buds LE Link README.</string>
+    <string name="problem_plugin_x86">Samsung\'s Buds plugin is in Intel mode, and this version crashes that way on this Googlebook. Buds LE Link switches it to ARM mode by itself while Wireless debugging is on. If this warning stays, see Troubleshooting in the Buds LE Link README.</string>
 
     <string name="channel_alerts">Problems</string>
     <string name="alert_setup_title">Buds LE Link needs attention</string>
     <string name="alert_reconnect_title">Galaxy Buds app couldn\'t reconnect</string>
     <string name="alert_reconnect_text">Your Buds are connected, but the Galaxy Buds app hasn\'t reconnected after several tries. Tap to try again; if that doesn\'t work, open Galaxy Wearable and tap Connect.</string>
-    <string name="check_arm_repair">Automatic ARM repair after restarts (own pairing installed)</string>
     <string name="alert_autoconnect_title">Galaxy Buds auto-connect after the restart</string>
+    <string name="alert_arm_crash_text">Samsung\'s Buds plugin crashed in Intel mode because one of its libraries was missing. Buds LE Link reinstalled the same version in ARM mode, so the Galaxy Buds app works normally.</string>
     <string name="alert_arm_title">Samsung Buds plugin repaired</string>
-    <string name="alert_arm_text">After the restart, Android had switched Samsung\'s Buds plugin to Intel mode. Buds LE Link switched it back to ARM mode, so the Galaxy Buds app works normally.</string>
+    <string name="alert_arm_text">After the restart, Samsung\'s Buds plugin was in Intel mode, where this version crashes on this Googlebook. Buds LE Link switched it to ARM mode, so the Galaxy Buds app works normally.</string>
 </resources>

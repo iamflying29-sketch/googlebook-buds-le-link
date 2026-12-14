@@ -78,6 +78,7 @@ public class AutoConnectJob extends JobService {
                 Log.w(Nudge.TAG, "auto-connect check: Wireless debugging not reachable yet");
                 return false;
             }
+            AdbAccess.ensureDumpPermission(ctx, adb); // for CrashWatch; a no-op once granted
             // The tool is part of this app's own APK, and the shell runs it from there. It has its own 105 s
             // watchdog, and "timeout" (110 s) is a second limit around it, inside AdbClient's 120 s limit.
             String cmd = "p=$(pm path --user " + AdbAccess.userId() + " " + ctx.getPackageName()

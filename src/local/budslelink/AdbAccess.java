@@ -1,6 +1,7 @@
 package local.budslelink;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
 import android.util.Log;
@@ -34,6 +35,22 @@ final class AdbAccess {
         byte[] p12 = Files.readAllBytes(ArmJob.keyFile(ctx).toPath());
         char[] pass = State.prefs(ctx).getString(ArmJob.P12_PASS, "").toCharArray();
         return connect(ctx, p12, pass);
+    }
+
+    /**
+     * Gives Buds LE Link the DUMP permission if it lacks it. CrashWatch needs it to read the plugin's crash history
+     * (ActivityManager.getHistoricalProcessExitReasons for another app). It is a development permission that
+     * only adb can grant, and it stays granted across restarts.
+     */
+    static void ensureDumpPermission(Context ctx, AdbClient adb) {
+        if (ctx.checkSelfPermission(android.Manifest.permission.DUMP) == PackageManager.PERMISSION_GRANTED) return;
+        try {
+            String out = adb.exec("pm grant --user " + userId() + " " + ctx.getPackageName()
+                    + " android.permission.DUMP 2>&1").trim();
+            Log.i(Nudge.TAG, "granted the DUMP permission for the crash watch" + (out.isEmpty() ? "" : ": " + out));
+        } catch (Exception e) {
+            Log.w(Nudge.TAG, "could not grant the DUMP permission", e);
+        }
     }
 
     static int userId() {

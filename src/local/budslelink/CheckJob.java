@@ -74,6 +74,7 @@ public class CheckJob extends JobService {
         schedulePeriodic(context);
         Buds.learnBonded(context);
         Checks.refreshSetupWarning(context);
+        CrashWatch.check(context);
 
         BluetoothAdapter adapter = Buds.adapter(context);
         if (adapter == null || !Buds.hasBluetoothPermission(context) || !adapter.isEnabled()) {
