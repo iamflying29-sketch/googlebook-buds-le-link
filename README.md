@@ -91,7 +91,7 @@ Nearby devices permissions and the notification permission it had never been giv
 and its widget appeared by itself.
 
 Because a Google Play update could put the broken Intel build back, I turned off automatic updates for the
-plugin. The plugin was later updated to version 9.0.10.3700 through Google Play anyway, and that version works in
+plugin. Later I updated the plugin by hand through Google Play to version 9.0.10.3700, and that version works in
 Intel mode (see [Intel mode works from plugin version 9.0.10.3700](#intel-mode-works-from-plugin-version-90103700)).
 
 ### Keeping the control link connected
@@ -252,7 +252,8 @@ connected.
 
 ### Intel mode works from plugin version 9.0.10.3700
 
-On December 8, 2026, Google Play updated Samsung's plugin to version 9.0.10.3700 and installed it in Intel mode.
+On December 8, 2026, I updated Samsung's plugin by hand through Google Play to version 9.0.10.3700, and it was
+installed in Intel mode.
 Its Intel library folder is still incomplete: it has 4 of the plugin's 8 native libraries, and `libSwPedometer`,
 `libsbc`, `libsbc-libs` and `libFotaServiceInfo` are missing. Even so, the plugin ran in Intel mode for days without a
 single crash, and when I tested it by hand, Galaxy Wearable, its settings pages, its earbuds software update page and
